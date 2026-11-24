@@ -160,7 +160,7 @@ jobs:
       - name: Test native parser and platform-sensitive encodings
         run: |
           cargo test -p readstat --no-default-features --target ${{ matrix.target }}
-          cargo test -p readstat-tests --no-default-features --target ${{ matrix.target }} --test parse_encoding_test --test parse_malformed_utf8_test
+          cargo test -p readstat-tests --no-default-features --target ${{ matrix.target }} --test integration_tests -- parse_encoding_test:: parse_malformed_utf8_test::
 
   regen:
     needs: detect-binding-changes

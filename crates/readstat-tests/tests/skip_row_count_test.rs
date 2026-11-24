@@ -11,7 +11,7 @@
 use arrow::datatypes::{DataType, TimeUnit};
 use common::ExpectedMetadata;
 
-mod common;
+use crate::common;
 
 #[test]
 fn parse_all_types_metadata() {

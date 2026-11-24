@@ -12,7 +12,7 @@ use arrow::datatypes::DataType;
 use arrow_array::Array;
 use common::ExpectedMetadata;
 
-mod common;
+use crate::common;
 
 #[test]
 fn parse_cars_metadata() {

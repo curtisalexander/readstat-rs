@@ -12,7 +12,7 @@ use arrow::datatypes::DataType;
 use arrow_array::Array;
 use readstat::{ReadStatData, ReadStatMetadata, ReadStatPath, ReadStatVarFormatClass};
 
-mod common;
+use crate::common;
 
 fn init() -> (ReadStatPath, ReadStatMetadata, ReadStatData) {
     let rsp = common::setup_path("all_dates.sas7bdat").unwrap();

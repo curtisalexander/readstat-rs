@@ -13,7 +13,7 @@
 //! Run with:
 //!   cargo test -p readstat-tests --release `string_alloc_bench` -- --nocapture --ignored
 
-mod common;
+use crate::common;
 
 use std::time::Instant;
 

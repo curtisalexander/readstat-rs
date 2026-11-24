@@ -10,7 +10,7 @@
 
 use common::ExpectedMetadata;
 
-mod common;
+use crate::common;
 
 /// Helper: returns the path to a test dataset file.
 fn test_data_path(dataset: &str) -> std::path::PathBuf {

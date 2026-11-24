@@ -12,7 +12,7 @@ use arrow::datatypes::{DataType, TimeUnit};
 use arrow_array::Array;
 use readstat::{ReadStatData, ReadStatMetadata, ReadStatPath, ReadStatVarFormatClass};
 
-mod common;
+use crate::common;
 
 fn init() -> (ReadStatPath, ReadStatMetadata, ReadStatData) {
     let rsp = common::setup_path("all_times.sas7bdat").unwrap();

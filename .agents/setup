@@ -2,33 +2,61 @@
 set -euo pipefail
 
 export DEBIAN_FRONTEND=noninteractive
+cd "$(dirname "$0")/.."
 
-echo "Installing native and WebAssembly build prerequisites..."
-if [[ "$(id -u)" -eq 0 ]]; then
-    apt=(apt-get)
-else
-    apt=(sudo apt-get)
+step_start=$SECONDS
+step() {
+    echo "[setup +$((SECONDS - step_start))s] $*"
+}
+
+step "System packages"
+packages=(build-essential clang libclang-dev cmake pkg-config)
+missing=()
+for pkg in "${packages[@]}"; do
+    dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q 'install ok installed' || missing+=("$pkg")
+done
+if ((${#missing[@]})); then
+    if [[ "$(id -u)" -eq 0 ]]; then apt=(apt-get); else apt=(sudo apt-get); fi
+    "${apt[@]}" update -y
+    "${apt[@]}" install -y "${missing[@]}"
 fi
-"${apt[@]}" update -y
-"${apt[@]}" install -y build-essential clang libclang-dev cmake pkg-config
 
 export PATH="$HOME/.cargo/bin:$PATH"
 if ! command -v rustup >/dev/null 2>&1; then
-    echo "Installing Rust..."
+    step "Installing Rust"
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
         sh -s -- -y --profile minimal --default-toolchain stable
 fi
 
+step "Rust toolchains"
 rustup toolchain install stable --profile minimal
 rustup component add rustfmt clippy --toolchain stable
 rustup target add wasm32-unknown-emscripten --toolchain stable
-if ! command -v mdbook >/dev/null 2>&1; then
-    cargo install mdbook --locked
-fi
+# release-check type-checks the workspace on the declared MSRV.
+msrv="$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+rustup toolchain install "$msrv" --profile minimal
 
+# Prebuilt, version-pinned binaries: compiling these from source took minutes.
+install_release() {
+    local bin=$1 version=$2 url=$3
+    if "$HOME/.cargo/bin/$bin" --version 2>/dev/null | grep -qF "$version"; then
+        return
+    fi
+    local tmp
+    tmp="$(mktemp -d)"
+    curl --proto '=https' --tlsv1.2 -sSfL "$url" | tar xz -C "$tmp"
+    find "$tmp" -type f -name "$bin" -exec install -m 0755 {} "$HOME/.cargo/bin/$bin" \;
+    rm -rf "$tmp"
+}
+step "mdbook and cargo-deny"
+install_release mdbook 0.5.4 \
+    https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
+install_release cargo-deny 0.22.0 \
+    https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.0/cargo-deny-0.22.0-x86_64-unknown-linux-musl.tar.gz
+
+step "Emscripten SDK"
 emsdk_dir="$HOME/.cache/emsdk"
 if [[ ! -d "$emsdk_dir/.git" ]]; then
-    echo "Installing Emscripten SDK..."
     git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$emsdk_dir"
 fi
 "$emsdk_dir/emsdk" install latest
@@ -44,7 +72,18 @@ source "$emsdk_dir/emsdk_env.sh" >/dev/null
 EOF
 fi
 
-echo "Initializing git submodules..."
+step "Git submodules"
 git submodule update --init --recursive
 
-echo "Orb setup complete."
+step "Fetching crates"
+cargo fetch --locked
+cargo fetch --locked --manifest-path crates/readstat-wasm/Cargo.toml
+
+# Pre-build every test target so the snapshot starts warm (~4 min cold on a
+# 2-vCPU orb, seconds when a stale snapshot already has target/). Bounded so a
+# slow build cannot hit Amp's 20-minute setup limit; partial output still helps.
+step "Warming the build"
+timeout 900 cargo test --workspace --all-features --locked --no-run ||
+    step "Warm build did not finish; later builds will complete it"
+
+step "Orb setup complete"

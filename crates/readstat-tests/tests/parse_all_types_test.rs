@@ -13,7 +13,7 @@ use arrow_array::Array;
 use chrono::{NaiveDate, NaiveTime, TimeZone, Utc};
 use common::ExpectedMetadata;
 
-mod common;
+use crate::common;
 
 #[test]
 fn parse_all_types_metadata() {

@@ -12,7 +12,7 @@
 use arrow_array::StringArray;
 use readstat::{ReadStatData, ReadStatMetadata, ReadStatPath};
 
-mod common;
+use crate::common;
 
 fn init(ds: &str) -> (ReadStatPath, ReadStatMetadata, ReadStatData) {
     let rsp = common::setup_path(ds).unwrap();

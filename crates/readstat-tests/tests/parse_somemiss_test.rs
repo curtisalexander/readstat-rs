@@ -12,7 +12,7 @@ use arrow::datatypes::DataType;
 use arrow_array::{Array, Float64Array, StringArray};
 use readstat::{ReadStatData, ReadStatMetadata, ReadStatPath};
 
-mod common;
+use crate::common;
 
 fn init() -> (ReadStatPath, ReadStatMetadata, ReadStatData) {
     let rsp = common::setup_path("somemiss.sas7bdat").unwrap();

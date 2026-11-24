@@ -11,7 +11,7 @@
 use arrow::datatypes::DataType;
 use common::ExpectedMetadata;
 
-mod common;
+use crate::common;
 
 #[test]
 fn parse_somedata_metadata() {

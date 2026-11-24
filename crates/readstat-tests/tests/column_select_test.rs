@@ -13,7 +13,7 @@ use arrow_array::{Array, Float64Array, StringArray};
 use readstat::{ReadStatData, ReadStatMetadata};
 use std::sync::Arc;
 
-mod common;
+use crate::common;
 
 /// Helper: read cars.sas7bdat with an optional column filter applied.
 fn read_cars_with_columns(

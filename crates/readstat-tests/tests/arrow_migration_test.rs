@@ -19,7 +19,7 @@ use chrono::{Datelike, NaiveDate};
 use readstat::{ReadStatData, ReadStatMetadata, ReadStatPath};
 use std::sync::Arc;
 
-mod common;
+use crate::common;
 
 /// Helper to initialize test data
 fn init_all_types() -> (ReadStatPath, ReadStatMetadata, ReadStatData) {

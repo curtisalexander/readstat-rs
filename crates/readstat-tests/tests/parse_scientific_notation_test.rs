@@ -12,7 +12,7 @@ use arrow::datatypes::DataType;
 use arrow_array::Float64Array;
 use readstat::{ReadStatData, ReadStatMetadata, ReadStatPath};
 
-mod common;
+use crate::common;
 
 fn init() -> (ReadStatPath, ReadStatMetadata, ReadStatData) {
     // setup path

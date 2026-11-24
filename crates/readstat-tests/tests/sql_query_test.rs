@@ -13,7 +13,7 @@ use arrow_array::{Array, Float64Array};
 use readstat::{ReadStatData, ReadStatMetadata};
 use std::sync::Arc;
 
-mod common;
+use crate::common;
 
 /// Helper: read all cars.sas7bdat data into record batches.
 fn read_cars_batches() -> (ReadStatMetadata, Vec<arrow_array::RecordBatch>) {

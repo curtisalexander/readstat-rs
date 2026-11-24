@@ -11,7 +11,7 @@
 use arrow::datatypes::DataType;
 use common::ExpectedMetadata;
 
-mod common;
+use crate::common;
 
 /// Helper: reads a test dataset file into bytes.
 fn read_test_file_bytes(dataset: &str) -> Vec<u8> {

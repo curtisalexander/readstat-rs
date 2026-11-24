@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - `release-check` now packages and verifies all four publishable crates in one multi-package `cargo package` run, so `readstat-sys`, `readstat`, and `readstat-cli` are verified before their dependencies exist on crates.io instead of being downgraded to warnings.
+- Compiled the integration tests into one `integration_tests` binary instead of one binary per file, cutting a full test build from ~21 GB of test binaries to ~0.5 GB. Dependencies now build with line-table debug info only, halving the remaining binary size; a cold all-feature workspace test build takes ~4 minutes and ~3.5 GB on a 2-vCPU orb.
+- Sped up orb setup: skip `apt-get` when packages are present, download pinned `mdbook` and `cargo-deny` binaries instead of compiling them, install the MSRV toolchain, and pre-fetch crates and warm the test build so new orbs start ready.
 - Removed the `homepage` manifest field, which Cargo 1.100 flags as redundant with `repository`.
 
 ### Fixed

@@ -54,3 +54,9 @@ serde = { version = "1", features = ["derive"] }
 # `readstat-sys-ci.yml` workflow enforces this on every PR.
 bindgen = "=0.72.1"
 cc = "1.2"
+
+# Dependencies (Arrow, Parquet, DataFusion) dominate debug artifact size and
+# link time. Keep line tables so backtraces still show dependency file:line;
+# workspace crates keep full debug info.
+[profile.dev.package."*"]
+debug = "line-tables-only"

@@ -8,7 +8,7 @@
 #![allow(clippy::cast_precision_loss)]
 #![allow(clippy::cast_lossless)]
 
-mod common;
+use crate::common;
 
 #[test]
 fn input_file_sas7bdat() {

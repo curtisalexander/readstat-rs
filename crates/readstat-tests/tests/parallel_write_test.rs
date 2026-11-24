@@ -9,7 +9,7 @@ use readstat::{
     ReadStatMetadata, WriteConfig,
 };
 
-mod common;
+use crate::common;
 
 fn read_fixture(name: &str) -> RecordBatch {
     let input = common::setup_path(name).unwrap();

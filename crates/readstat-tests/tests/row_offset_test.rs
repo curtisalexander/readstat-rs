@@ -13,7 +13,7 @@ use arrow_array::Array;
 use chrono::NaiveDate;
 use common::ExpectedMetadata;
 
-mod common;
+use crate::common;
 
 #[test]
 fn row_offset_metadata() {

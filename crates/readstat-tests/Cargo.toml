@@ -4,6 +4,9 @@ version = "0.1.0"
 authors.workspace = true
 edition.workspace = true
 publish = false
+# Every file in tests/ is a module of the single `integration_tests` target
+# below; do not let Cargo build each file as its own test binary.
+autotests = false
 
 [dev-dependencies]
 # Arrow ecosystem crates
