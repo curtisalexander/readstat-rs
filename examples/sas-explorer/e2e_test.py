@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["playwright==1.54.0", "pyarrow==21.0.0"]
+# dependencies = ["playwright==1.65.2", "pyarrow==21.0.0"]
 # ///
 """Exercise SAS Explorer uploads and downloads in Chromium, then read them back."""
 
