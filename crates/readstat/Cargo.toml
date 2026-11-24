@@ -6,7 +6,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 description = "Read SAS binary files (.sas7bdat) and convert to Arrow, Parquet, CSV, and other formats"
 documentation = "https://docs.rs/readstat"
 readme = "README.md"

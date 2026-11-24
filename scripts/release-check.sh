@@ -201,24 +201,18 @@ for crate in "${PUBLISHABLE_CRATES[@]}"; do
     else
         fail "cargo package -p $crate --list"
     fi
-    # Test the exit code directly. Grepping stdout/stderr for a fixed string
-    # (e.g. "warning: aborting") fails open — modern cargo doesn't print it, and
-    # a pipe would mask cargo's exit status anyway. `cargo package` exits
-    # nonzero when packaging actually fails.
-    #
-    # Exception: before the FIRST publish, packaging any crate with a path
-    # dependency fails with "no matching package named `<dep>` found" because
-    # the dependency isn't on crates.io yet. That's expected — downgrade it to
-    # a warning so the first-publish run isn't littered with false failures.
-    # Real packaging errors still fail.
-    if pkg_output=$(cargo package -p "$crate" --locked --allow-dirty 2>&1); then
-        pass "cargo package -p $crate"
-    elif grep -q "no matching package named" <<<"$pkg_output"; then
-        warn "cargo package -p $crate — path dependency not on crates.io yet (expected before first publish)"
-    else
-        fail "cargo package -p $crate"
-    fi
 done
+# Package and verify all crates in one invocation. Cargo (1.90+) resolves the
+# path dependencies between them through a temporary local registry, so the
+# dependent crates are verified even before their dependencies exist on
+# crates.io. Test the exit code directly; grepping output fails open.
+PKG_ARGS=()
+for crate in "${PUBLISHABLE_CRATES[@]}"; do PKG_ARGS+=(-p "$crate"); done
+if cargo package "${PKG_ARGS[@]}" --locked --allow-dirty &>/dev/null; then
+    pass "cargo package (verify ${PUBLISHABLE_CRATES[*]})"
+else
+    fail "cargo package (verify ${PUBLISHABLE_CRATES[*]})"
+fi
 
 # 9. Vendor status
 echo "Checking vendor status..."

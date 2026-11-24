@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- `release-check` now packages and verifies all four publishable crates in one multi-package `cargo package` run, so `readstat-sys`, `readstat`, and `readstat-cli` are verified before their dependencies exist on crates.io instead of being downgraded to warnings.
+- Removed the `homepage` manifest field, which Cargo 1.100 flags as redundant with `repository`.
+
+### Fixed
+- Updated `Cargo.lock` (and the standalone `readstat-wasm` lockfile) to clear RustSec advisories: Arrow/Parquet 58.3.0 → 58.4.2 (pulls `thrift` 0.17 → 0.23), `tokio` 1.54.1, `zstd`/`zstd-safe`/`zstd-sys`, and `libz-sys` 1.1.33. `cargo-deny` now allows the ISC license (build-time `libloading` via `bindgen`) and ignores the `chrono` unmaintained notice, which Arrow and DataFusion still require.
+- Restored the workspace build on the declared MSRV (1.88): `readstat-tests` used a multi-line inline TOML table, which Cargo 1.88 cannot parse.
+- Marked `readstat-sys`'s link-only `libz-sys` and `readstat-iconv-sys` dependencies as used, silencing Cargo 1.100's `unused_dependencies` false positive in packaged builds.
+
 ## [0.30.2] - 2026-09-01
 
 ### Fixed

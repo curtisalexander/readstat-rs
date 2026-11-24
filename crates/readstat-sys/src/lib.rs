@@ -25,4 +25,12 @@
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
 
+// These dependencies only provide headers and native libraries to `build.rs`.
+// Referencing them keeps their link directives attached and satisfies Cargo's
+// `unused_dependencies` lint.
+#[cfg(not(target_arch = "wasm32"))]
+use libz_sys as _;
+#[cfg(windows)]
+use readstat_iconv_sys as _;
+
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));

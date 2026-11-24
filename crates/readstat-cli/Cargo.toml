@@ -6,7 +6,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 description = "CLI for converting SAS binary files to other formats"
 readme = "README.md"
 documentation = "https://curtisalexander.github.io/readstat-rs/usage.html"

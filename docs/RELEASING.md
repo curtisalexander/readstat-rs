@@ -143,7 +143,10 @@ This runs:
 - `cargo deny check` — license and security audit (if installed)
 - Version consistency checks
 - CHANGELOG entry check
-- `cargo package` dry-run for each publishable crate
+- `cargo package --list` for each publishable crate, plus one multi-package
+  `cargo package` that builds and verifies all four together (Cargo resolves
+  their path dependencies through a temporary local registry, so this works
+  before the first publish)
 
 Fix any failures before proceeding.
 

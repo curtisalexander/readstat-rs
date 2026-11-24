@@ -6,7 +6,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 description = "Raw FFI bindings to the ReadStat C library (SAS, SPSS, Stata file formats)"
 readme = "README.md"
 documentation = "https://docs.rs/readstat-sys"

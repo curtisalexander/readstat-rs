@@ -206,21 +206,17 @@ $publishableCrates = @("readstat-iconv-sys", "readstat-sys", "readstat", "readst
 foreach ($crate in $publishableCrates) {
     cargo package -p $crate --allow-dirty --list *>$null
     if ($LASTEXITCODE -eq 0) { Write-Pass "cargo package -p $crate --list" } else { Write-Fail "cargo package -p $crate --list" }
-    # Test the exit code, not a grepped string ("warning: aborting" is no
-    # longer printed by modern cargo, so matching it fails open).
-    #
-    # Exception: before the FIRST publish, packaging any crate with a path
-    # dependency fails with "no matching package named `<dep>` found" because
-    # the dependency isn't on crates.io yet. That's expected — downgrade it to
-    # a warning. Real packaging errors still fail.
-    $pkgOutput = cargo package -p $crate --locked --allow-dirty 2>&1
-    if ($LASTEXITCODE -eq 0) {
-        Write-Pass "cargo package -p $crate"
-    } elseif ($pkgOutput -match "no matching package named") {
-        Write-Warn "cargo package -p $crate — path dependency not on crates.io yet (expected before first publish)"
-    } else {
-        Write-Fail "cargo package -p $crate"
-    }
+}
+# Package and verify all crates in one invocation. Cargo (1.90+) resolves the
+# path dependencies between them through a temporary local registry, so the
+# dependent crates are verified even before their dependencies exist on
+# crates.io. Test the exit code, not a grepped string (matching fails open).
+$pkgArgs = $publishableCrates | ForEach-Object { "-p", $_ }
+cargo package @pkgArgs --locked --allow-dirty *>$null
+if ($LASTEXITCODE -eq 0) {
+    Write-Pass "cargo package (verify $($publishableCrates -join ' '))"
+} else {
+    Write-Fail "cargo package (verify $($publishableCrates -join ' '))"
 }
 
 # 9. Vendor status
