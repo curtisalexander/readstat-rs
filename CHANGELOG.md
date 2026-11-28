@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.30.3] - 2026-11-28
+
 ### Changed
 - `release-check` now packages and verifies all four publishable crates in one multi-package `cargo package` run, so `readstat-sys`, `readstat`, and `readstat-cli` are verified before their dependencies exist on crates.io instead of being downgraded to warnings.
 - Compiled the integration tests into one `integration_tests` binary instead of one binary per file, cutting a full test build from ~21 GB of test binaries to ~0.5 GB. Dependencies now build with line-table debug info only, halving the remaining binary size; a cold all-feature workspace test build takes ~4 minutes and ~3.5 GB on a 2-vCPU orb.
@@ -13,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Removed the `homepage` manifest field, which Cargo 1.100 flags as redundant with `repository`.
 
 ### Fixed
+- Updated `url` to 2.5.9 (and `form_urlencoded` to 1.2.3) for RUSTSEC-2026-0592, a stack overflow in `Url::origin()` on nested `blob:` URLs, pulled in by DataFusion.
 - Upgraded the SAS Explorer browser test's Playwright pin from 1.54.0 to 1.65.2; 1.54 cannot install Chromium on the Ubuntu 26.04 `ubuntu-latest` CI runners.
 - Updated `Cargo.lock` (and the standalone `readstat-wasm` lockfile) to clear RustSec advisories: Arrow/Parquet 58.3.0 → 58.4.2 (pulls `thrift` 0.17 → 0.23), `tokio` 1.54.1, `zstd`/`zstd-safe`/`zstd-sys`, and `libz-sys` 1.1.33. `cargo-deny` now allows the ISC license (build-time `libloading` via `bindgen`) and ignores the `chrono` unmaintained notice, which Arrow and DataFusion still require.
 - Restored the workspace build on the declared MSRV (1.88): `readstat-tests` used a multi-line inline TOML table, which Cargo 1.88 cannot parse.
