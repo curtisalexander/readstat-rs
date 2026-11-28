@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- Orb setup now installs pinned `cargo-release` 1.1.7 and PowerShell 7.7.0 so the release workflow and `release-check.ps1` run in orbs.
+- `release-check` verifies packages in a temporary target directory that it deletes afterward. Packaged crates ignore the workspace profile, so that build is a separate ~4 GB full-debug-info copy of the dependencies that used to stay in `target/`.
+- Orb setup runs `cargo clean` (workspace, WASM, and example crates) when the Rust toolchain changes, since a new `rustc` leaves every existing artifact stale.
+- Ignored the lockfiles `release-check` generates for the standalone `examples/api-demo` crates; they no longer block `cargo release` as uncommitted changes.
+
 ## [0.30.3] - 2026-11-28
 
 ### Changed

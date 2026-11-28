@@ -212,8 +212,17 @@ foreach ($crate in $publishableCrates) {
 # dependent crates are verified even before their dependencies exist on
 # crates.io. Test the exit code, not a grepped string (matching fails open).
 $pkgArgs = $publishableCrates | ForEach-Object { "-p", $_ }
+# Verify in a throwaway target dir: packaged crates do not carry the
+# workspace's profile settings, so this build is a full-debug-info copy of
+# the dependency tree (several GB) that would otherwise stay in target\.
+$pkgTargetDir = Join-Path ([System.IO.Path]::GetTempPath()) ("readstat-package-" + [System.Guid]::NewGuid())
+$savedTargetDir = $env:CARGO_TARGET_DIR
+$env:CARGO_TARGET_DIR = $pkgTargetDir
 cargo package @pkgArgs --locked --allow-dirty *>$null
-if ($LASTEXITCODE -eq 0) {
+$pkgExit = $LASTEXITCODE
+$env:CARGO_TARGET_DIR = $savedTargetDir
+Remove-Item -Recurse -Force $pkgTargetDir -ErrorAction SilentlyContinue
+if ($pkgExit -eq 0) {
     Write-Pass "cargo package (verify $($publishableCrates -join ' '))"
 } else {
     Write-Fail "cargo package (verify $($publishableCrates -join ' '))"

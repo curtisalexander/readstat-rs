@@ -48,11 +48,27 @@ install_release() {
     find "$tmp" -type f -name "$bin" -exec install -m 0755 {} "$HOME/.cargo/bin/$bin" \;
     rm -rf "$tmp"
 }
-step "mdbook and cargo-deny"
+step "mdbook, cargo-deny, and cargo-release"
 install_release mdbook 0.5.4 \
     https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
 install_release cargo-deny 0.22.0 \
     https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.0/cargo-deny-0.22.0-x86_64-unknown-linux-musl.tar.gz
+install_release cargo-release 1.1.7 \
+    https://github.com/crate-ci/cargo-release/releases/download/v1.1.7/cargo-release-v1.1.7-x86_64-unknown-linux-musl.tar.gz
+
+# PowerShell, to run scripts/release-check.ps1 and the other .ps1 scripts.
+step "PowerShell"
+pwsh_version=7.7.0
+pwsh_dir="$HOME/.local/share/powershell/$pwsh_version"
+if [[ ! -x "$pwsh_dir/pwsh" ]]; then
+    mkdir -p "$pwsh_dir"
+    curl --proto '=https' --tlsv1.2 -sSfL \
+        "https://github.com/PowerShell/PowerShell/releases/download/v$pwsh_version/powershell-$pwsh_version-linux-x64.tar.gz" |
+        tar xz -C "$pwsh_dir"
+    chmod +x "$pwsh_dir/pwsh"
+fi
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$pwsh_dir/pwsh" "$HOME/.local/bin/pwsh"
 
 step "Emscripten SDK"
 emsdk_dir="$HOME/.cache/emsdk"
@@ -83,6 +99,19 @@ cargo fetch --locked --manifest-path crates/readstat-wasm/Cargo.toml
 # 2-vCPU orb, seconds when a stale snapshot already has target/). Bounded so a
 # slow build cannot hit Amp's 20-minute setup limit; partial output still helps.
 step "Warming the build"
+# A new rustc invalidates every artifact, and Cargo never deletes the old
+# ones; drop them instead of letting target/ grow by a full build each update.
+rustc_version="$(rustc -V)"
+rustc_marker=target/.amp-rustc-version
+if [[ -d target && "$(cat "$rustc_marker" 2>/dev/null)" != "$rustc_version" ]]; then
+    step "Rust changed to $rustc_version; cleaning stale build output"
+    cargo clean
+    cargo clean --manifest-path crates/readstat-wasm/Cargo.toml
+    cargo clean --manifest-path examples/api-demo/rust-server/Cargo.toml
+    cargo clean --manifest-path examples/api-demo/python-server/readstat_py/Cargo.toml
+fi
+mkdir -p target
+echo "$rustc_version" > "$rustc_marker"
 timeout 900 cargo test --workspace --all-features --locked --no-run ||
     step "Warm build did not finish; later builds will complete it"
 

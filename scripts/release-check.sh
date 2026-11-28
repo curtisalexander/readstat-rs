@@ -208,11 +208,16 @@ done
 # crates.io. Test the exit code directly; grepping output fails open.
 PKG_ARGS=()
 for crate in "${PUBLISHABLE_CRATES[@]}"; do PKG_ARGS+=(-p "$crate"); done
-if cargo package "${PKG_ARGS[@]}" --locked --allow-dirty &>/dev/null; then
+# Verify in a throwaway target dir: packaged crates do not carry the
+# workspace's profile settings, so this build is a full-debug-info copy of
+# the dependency tree (several GB) that would otherwise stay in target/.
+PKG_TARGET_DIR="$(mktemp -d)"
+if CARGO_TARGET_DIR="$PKG_TARGET_DIR" cargo package "${PKG_ARGS[@]}" --locked --allow-dirty &>/dev/null; then
     pass "cargo package (verify ${PUBLISHABLE_CRATES[*]})"
 else
     fail "cargo package (verify ${PUBLISHABLE_CRATES[*]})"
 fi
+rm -rf "$PKG_TARGET_DIR"
 
 # 9. Vendor status
 echo "Checking vendor status..."

@@ -38,6 +38,9 @@ bun.lock
 /book/src/examples/
 # examples
 __pycache__/
+# Standalone example crates; release-check generates their lockfiles.
+/examples/api-demo/python-server/readstat_py/Cargo.lock
+/examples/api-demo/rust-server/Cargo.lock
 /examples/api-demo/python-server/readstat_py/target/
 /examples/api-demo/python-server/uv.lock
 /examples/api-demo/rust-server/target/
